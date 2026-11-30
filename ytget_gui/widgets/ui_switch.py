@@ -105,9 +105,11 @@ class UISwitch(QCheckBox):
         if self.isChecked() and enabled:
             track_colour = QColor(Palette.ACCENT)
         elif enabled:
-            track_colour = QColor(58, 58, 78)
+            # Indigo-tinted neutral so the off-state reads as part of the
+            # refined glass family rather than a flat grey pill.
+            track_colour = QColor(56, 62, 86)
         else:
-            track_colour = QColor(40, 40, 54)
+            track_colour = QColor(38, 42, 60)
 
         painter.setPen(Qt.NoPen)
         painter.setBrush(track_colour)
@@ -115,7 +117,7 @@ class UISwitch(QCheckBox):
 
         if self.hasFocus():
             pen = QPen(QColor(Palette.ACCENT))
-            pen.setWidthF(2.0)
+            pen.setWidthF(1.8)
             painter.setPen(pen)
             painter.setBrush(Qt.NoBrush)
             inner = track.adjusted(1, 1, -1, -1)
@@ -130,12 +132,14 @@ class UISwitch(QCheckBox):
             painter.setBrush(QColor(0, 0, 0, 90))
             painter.drawEllipse(thumb.adjusted(0.5, 1.2, 0.5, 1.2))
 
-        painter.setPen(QPen(QColor(255, 255, 255, 60), 1.0))
-        painter.setBrush(QColor(244, 244, 248) if enabled else QColor(150, 150, 160))
+        painter.setPen(QPen(QColor(255, 255, 255, 50), 1.0))
+        painter.setBrush(QColor(242, 245, 250) if enabled else QColor(148, 163, 184))
         painter.drawEllipse(thumb)
 
         if self.text():
-            painter.setPen(QColor(Palette.TEXT if enabled else Palette.TEXT_FAINT))
+            # QColor() cannot parse the palette's rgba() tokens — fall back to
+            # the slate tones directly for the disabled state.
+            painter.setPen(QColor(Palette.TEXT) if enabled else QColor(148, 163, 184))
             text_rect = QRectF(
                 track.right() + 8, 0, self.width() - track.right() - 8, self.height()
             )

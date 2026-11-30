@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from ytget_gui.dialogs import common as ui
+from ytget_gui.styles import Palette as P
 from ytget_gui.spotdl_settings import (
     DEFAULT_OUTPUT_TEMPLATE,
     MAX_THREADS,
@@ -65,32 +66,32 @@ class OrderedMultiSelect(QListWidget):
             self.addItem(item)
 
         self.setStyleSheet(
-            """
-            QListWidget#multiList {
-                background: rgba(255, 255, 255, 10);
-                border: 1px solid rgba(255, 255, 255, 20);
-                border-radius: 8px;
+            f"""
+            QListWidget#multiList {{
+                background: {P.GLASS_BG};
+                border: 1px solid {P.GLASS_BORDER};
+                border-radius: 9px;
                 font-size: 12.5px;
                 padding: 4px;
-            }
-            QListWidget#multiList::item {
+            }}
+            QListWidget#multiList::item {{
                 padding: 4px 6px;
-                border-radius: 6px;
-                color: rgba(255, 255, 255, 185);
-            }
-            QListWidget#multiList::item:hover { background: rgba(255, 255, 255, 25); }
-            QListWidget#multiList::indicator {
+                border-radius: 7px;
+                color: {P.TEXT_MUTED};
+            }}
+            QListWidget#multiList::item:hover {{ background: {P.GLASS_BG_HOVER}; color: {P.TEXT}; }}
+            QListWidget#multiList::indicator {{
                 width: 16px;
                 height: 16px;
                 border-radius: 4px;
-                border: 1px solid rgba(255, 255, 255, 40);
-                background: rgba(255, 255, 255, 15);
-            }
-            QListWidget#multiList::indicator:checked {
+                border: 1px solid {P.GLASS_BORDER_HOVER};
+                background: {P.GLASS_BG};
+            }}
+            QListWidget#multiList::indicator:checked {{
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 #00E5FF, stop:1 #7C4DFF);
-                border: 1px solid #00E5FF;
-            }
+                    stop:0 {P.ACCENT}, stop:1 {P.ACCENT_ALT});
+                border: 1px solid {P.ACCENT};
+            }}
             """
         )
 

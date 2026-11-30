@@ -43,20 +43,19 @@ grab a single clip or archive an entire channel, with full control over naming, 
 <p align="center">
   <img src="https://erfannamira.github.io/ytget-gui/assets/img/app-advanced.jpg" alt="Advanced per-item options" width="385" />
   <img src="https://erfannamira.github.io/ytget-gui/assets/img/app-prefs.jpg" alt="Preferences" width="385" />
+  <img src="https://erfannamira.github.io/ytget-gui/assets/img/app-lyrics.jpg" alt="Lyrics tool" width="385" />
 </p>
 
 ---
 
-## 🆕 What's New in 2.8.5
+## 🆕 What's New in 2.8.6
 
-- 🔄 **Change the recording type of queued items in place** — select rows and use the bulk bar's **TYPE** button (or right-click → *Change recording type…*) to switch them to any preset. Items keep their position, details and thumbnail; the dialog itself is ~30% wider so nothing is cramped.
-- 🧩 **Fix for "Requested format is not available"** — handles every known way the yt-dlp 2026.10.26+ YouTube extractor can fail: the bundled Deno is only used when it's ≥ 2.3.0, metadata fetches recover by falling back from a pinned player client, and the queue log now shows *why* formats went missing. The Nov-2026 EJS challenge-solver crash is detected and reported as a yt-dlp update need instead of being retried forever.
-- 📏 **Codec-aware size estimates** — queue cards quote the size for the codec (AV1/VP9/AVC) your format actually prefers.
-- ⏱️ **Request pacing: preset or custom** — the recommended anti-429 sleep spacing now lives in **Preferences → Advanced → Request pacing** instead of the Extra arguments field; pick the Sleep preset or dial in your own four values.
-- 🛡️ **Subtitle 429 resilience** — a rate-limited subtitle download disables subtitles for that item's retries instead of failing the whole download.
-- 📏 Long titles can no longer stretch the queue layout.
+- 🎨 **Interface refresh** — the whole visual system reworked around one refined design-token set: slate-tinted glass surfaces, re-graded text tiers (muted vs. faint are now actually distinguishable), focus rings on every text field, pressed states on the buttons, restyled tabs, menus and tooltips, a softer indigo page gradient and a calmer console. Same layout, same behaviour — a cleaner, more legible dark-glass look across the main window, Preferences, Advanced, the Lyrics tool, the update manager and About.
+- 🎤 **Lyrics tool (new)** — **Tools → Fetch Synchronized Lyrics…** opens a dedicated dialog that scans any music folder, reads each track's artist/title tags and fetches **time-synced .lrc lyrics** for it via [syncedlyrics](https://pypi.org/project/syncedlyrics/). Built on the get_lyrics engine: synced-only results are verified twice (a plain-text answer is never saved as .lrc), messy tags like “(feat. …)” / “(Remastered 2011)” are cleaned out of queries, retries use exponential backoff, writes are atomic, and Stop finishes in-flight lookups cleanly. Workers, providers, translation language, dry-run and politeness settings all live in the dialog and persist in `config.json`.
+- 🩺 **Startup diagnostics know about the lyrics engine** — the console banner now reports whether `syncedlyrics` is importable, right next to the spotdl check.
+- 🧪 **22 new release tests** cover the lyrics engine end-to-end: query cleaning, sync validation, settings persistence, discovery, atomic writes, reports and a monkeypatched full run.
 
-See the full history in [CHANGELOG.md](./CHANGELOG.md) and [RELEASE_NOTES.md](./RELEASE_NOTES.md).
+Everything from 2.8.5 — in-place type changes, the yt-dlp 2026.10.26+ compatibility fixes, codec-aware size estimates and request pacing — is still there. See the full history in [CHANGELOG.md](./CHANGELOG.md) and [RELEASE_NOTES.md](./RELEASE_NOTES.md).
 
 ---
 
@@ -138,8 +137,10 @@ For hands-off downloading, enable **Tools → Clipboard Watcher** (`Ctrl+Shift+V
 
 | | |
 |---|---|
+| 🎨 **Refined interface** | One dark-glass design system, refreshed in 2.8.6 — focus rings, pressed states, graded text tiers |
 | 🎞️ **Video 480p → 8K** | MKV / MP4 / WebM with merged best audio |
 | 🎵 **Audio extraction** | MP3, FLAC and Opus with embedded art, tags and metadata |
+| 🎤 **Synced lyrics** | **Tools → Fetch Synchronized Lyrics** writes time-synced .lrc files next to any music library |
 | 📂 **Playlists** | Full or selected items, reverse order, archive tracking |
 | 🔁 **Same link, several formats** | Queue one video as 1080p *and* MP3 — each is its own row |
 | 🔄 **Change recording type in place** | Switch queued items to any preset without re-adding |

@@ -2,6 +2,7 @@ yt-dlp
 PySide6
 requests
 mutagen
+syncedlyrics
 Pillow
 packaging
 browser_cookie3

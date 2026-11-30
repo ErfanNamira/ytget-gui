@@ -176,7 +176,7 @@ footer a:hover{color:var(--txt)}
 
 <header class="hero">
  <div class="wrap">
-  <a class="pill" href="https://github.com/ErfanNamira/ytget-gui/releases/latest" target="_blank" rel="noopener"><b>v2.8.5</b> yt-dlp 2026.10+ compatibility, in-place type changes, sleep pacing preset →</a>
+  <a class="pill" href="https://github.com/ErfanNamira/ytget-gui/releases/latest" target="_blank" rel="noopener"><b>v2.8.6</b> Refreshed dark-glass interface + new Lyrics tool — synced .lrc for your whole library →</a>
   <h1>Download Anything.<br><span class="grad">Beautifully Simple.</span></h1>
   <p class="lead">The free, open-source yt-dlp desktop app. Grab videos up to 8K, music with perfect metadata and full playlists — from YouTube and hundreds of other sites.</p>
   <div class="ctas">
@@ -211,6 +211,8 @@ footer a:hover{color:var(--txt)}
     <div class="ico">📂</div><h3>Smart queue & playlists</h3><p>Drag-to-reorder queue, full playlist and channel archiving, per-item sizes, pause/stop any time — and it survives restarts.</p>
     <div class="peek"><img src="assets/img/app-queue.jpg" alt="Download queue"></div>
    </div>
+   <div class="card c2 reveal"><div class="ico">🎤</div><h3>Synced lyrics</h3><p>The built-in Lyrics tool fetches time-synced <code>.lrc</code> files for any music folder — verified, cleaned queries, atomic writes.</p></div>
+   <div class="card c2 reveal"><div class="ico">🎨</div><h3>Refined dark-glass UI</h3><p>Refreshed in 2.8.6: re-graded glass surfaces, focus rings everywhere, pressed states, restyled tabs and menus — one consistent design-token system.</p></div>
    <div class="card c2 reveal"><div class="ico">⏭️</div><h3>SponsorBlock</h3><p>Skip sponsors, intros and self-promos automatically.</p></div>
    <div class="card c2 reveal"><div class="ico">✂️</div><h3>Trim & chapters</h3><p>Cut by timestamp, embed or split by chapters.</p></div>
    <div class="card c2 reveal"><div class="ico">📄</div><h3>Subtitles</h3><p>Fetch and embed subtitles in any available language.</p></div>
@@ -222,9 +224,9 @@ footer a:hover{color:var(--txt)}
 
 <section id="showcase" style="background:linear-gradient(180deg,transparent,rgba(139,92,246,.05),transparent)">
  <div class="wrap">
-  <div class="head reveal"><span class="eyebrow">Showcase</span><h2>Designed for <span class="grad">focus</span></h2><p>A dark, distraction-free interface where every option is one click away.</p></div>
+  <div class="head reveal"><span class="eyebrow">Showcase</span><h2>Designed for <span class="grad">focus</span></h2><p>A dark, distraction-free interface where every option is one click away — refreshed in 2.8.6 with re-graded glass surfaces and crisper controls.</p></div>
   <div class="tabs" role="tablist">
-   <button class="tab on" data-i="0" role="tab">Main window</button><button class="tab" data-i="1" role="tab">Queue</button><button class="tab" data-i="2" role="tab">Advanced</button><button class="tab" data-i="3" role="tab">Preferences</button>
+   <button class="tab on" data-i="0" role="tab">Main window</button><button class="tab" data-i="1" role="tab">Queue</button><button class="tab" data-i="2" role="tab">Advanced</button><button class="tab" data-i="3" role="tab">Preferences</button><button class="tab" data-i="4" role="tab">Lyrics tool</button>
   </div>
   <div class="stage reveal"><img id="stageImg" src="assets/img/app-main.jpg" alt="YTGet screenshot"></div>
   <p class="caption" id="cap">Paste a link, pick a format, hit Start.</p>
@@ -338,7 +340,7 @@ document.querySelectorAll('.reveal,#shot').forEach(el=>io.observe(el));
 
 document.querySelectorAll('.card').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}));
 
-const shots=[["app-main.jpg","Paste a link, pick a format, hit Start."],["app-queue.jpg","Track every download with live progress and sizes."],["app-advanced.jpg","Trim, pick playlist items and tweak per-item options."],["app-prefs.jpg","Fine-tune output, naming, network and automation."]];
+const shots=[["app-main.jpg","Paste a link, pick a format, hit Start."],["app-queue.jpg","Track every download with live progress and sizes."],["app-advanced.jpg","Trim, pick playlist items and tweak per-item options."],["app-prefs.jpg","Fine-tune output, naming, network and automation."],["app-lyrics.jpg","Fetch time-synced lyrics for your whole music library."]];
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');const [s,c]=shots[t.dataset.i];stageImg.style.opacity=0;setTimeout(()=>{stageImg.src='assets/img/'+s;cap.textContent=c;stageImg.style.opacity=1},200)});
 </script>
 </body>

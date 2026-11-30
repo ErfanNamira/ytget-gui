@@ -108,31 +108,31 @@ TOOLS: Tuple[Tool, ...] = (
 
 _BADGES: Dict[str, Tuple[str, str]] = {
     "checking": (
-        f"background: rgba(255,255,255,25); color: {Palette.TEXT_MUTED};", "Checking\u2026"
+        f"background: rgba(148,163,184,26); color: {Palette.TEXT_MUTED};", "Checking\u2026"
     ),
     "current": (
-        f"background: rgba(34,211,165,30); color: {Palette.SUCCESS}; "
-        "border: 1px solid rgba(34,211,165,60);", "Up to date"
+        f"background: rgba(52,211,153,26); color: {Palette.SUCCESS}; "
+        "border: 1px solid rgba(52,211,153,55);", "Up to date"
     ),
     "available": (
-        f"background: rgba(0,229,255,30); color: {Palette.ACCENT}; "
-        "border: 1px solid rgba(0,229,255,60);", "Update available"
+        f"background: {Palette.ACCENT_SOFT_BG}; color: {Palette.ACCENT}; "
+        f"border: 1px solid {Palette.ACCENT_SOFT_BORDER};", "Update available"
     ),
     "installing": (
-        f"background: rgba(0,229,255,30); color: {Palette.ACCENT}; "
-        "border: 1px solid rgba(0,229,255,60);", "Installing\u2026"
+        f"background: {Palette.ACCENT_SOFT_BG}; color: {Palette.ACCENT}; "
+        f"border: 1px solid {Palette.ACCENT_SOFT_BORDER};", "Installing\u2026"
     ),
     "done": (
-        f"background: rgba(34,211,165,30); color: {Palette.SUCCESS}; "
-        "border: 1px solid rgba(34,211,165,60);", "Updated"
+        f"background: rgba(52,211,153,26); color: {Palette.SUCCESS}; "
+        "border: 1px solid rgba(52,211,153,55);", "Updated"
     ),
     "error": (
-        f"background: rgba(248,113,113,30); color: {Palette.ERROR}; "
-        "border: 1px solid rgba(248,113,113,60);", "Error"
+        f"background: rgba(248,113,113,26); color: {Palette.ERROR}; "
+        "border: 1px solid rgba(248,113,113,55);", "Error"
     ),
     "missing": (
-        f"background: rgba(251,191,36,28); color: {Palette.WARNING}; "
-        "border: 1px solid rgba(251,191,36,70);", "Not installed"
+        f"background: rgba(251,191,36,22); color: {Palette.WARNING}; "
+        "border: 1px solid rgba(251,191,36,55);", "Not installed"
     ),
 }
 
@@ -780,8 +780,8 @@ class UpdateManager(QDialog):
         self.log_view = QTextEdit(readOnly=True)
         self.log_view.setFixedHeight(120)
         self.log_view.setStyleSheet(
-            f"background: rgba(5,5,15,200); color: {Palette.TEXT_MUTED};"
-            f"border: 1px solid {Palette.DIVIDER}; border-radius: 8px;"
+            f"background: {Palette.LOG_BG}; color: {Palette.TEXT_MUTED};"
+            f"border: 1px solid {Palette.DIVIDER}; border-radius: 9px;"
             f"font-family: {Palette.MONO_FONTS}; font-size: 11px; padding: 8px;"
         )
         root.addWidget(self.log_view)
@@ -832,7 +832,7 @@ class UpdateManager(QDialog):
         badge = QLabel()
         badge.setMinimumWidth(130)
         badge.setAlignment(Qt.AlignCenter)
-        badge.setStyleSheet("border-radius: 6px; padding: 3px 10px; font-size: 11px;")
+        badge.setStyleSheet("border-radius: 7px; padding: 3px 10px; font-size: 11px;")
         layout.addWidget(badge)
 
         button = QPushButton("Update")
@@ -859,7 +859,7 @@ class UpdateManager(QDialog):
             return
         style, text = _BADGES.get(state, ("", state))
         row["badge"].setStyleSheet(
-            f"{style} border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 600;"
+            f"{style} border-radius: 7px; padding: 3px 10px; font-size: 11px; font-weight: 600;"
         )
         row["badge"].setText(text)
 

@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from ytget_gui import _version
 from ytget_gui.dialogs import common as ui
+from ytget_gui.styles import Palette as P
 from ytget_gui.settings import AppSettings
 from ytget_gui.utils.paths import is_frozen, platform_label
 
@@ -101,8 +102,8 @@ class AboutDialog(QDialog):
             badge.setPixmap(self._icon.pixmap(64, 64))
             badge.setFixedSize(64, 64)
             badge.setStyleSheet(
-                "background: rgba(255, 255, 255, 15);"
-                "border: 1px solid rgba(255, 255, 255, 30);"
+                f"background: {P.GLASS_BG};"
+                f"border: 1px solid {P.GLASS_BORDER};"
                 "border-radius: 16px;"
             )
             header.addWidget(badge)
@@ -178,7 +179,7 @@ class AboutDialog(QDialog):
             )
         ):
             grid.addWidget(ui.form_label(label), row, 0)
-            link = QLabel(f'<a href="{url}" style="color:#00E5FF;">{url}</a>')
+            link = QLabel(f'<a href="{url}" style="color:{P.ACCENT};">{url}</a>')
             link.setTextFormat(Qt.RichText)
             link.setOpenExternalLinks(True)
             link.setTextInteractionFlags(Qt.TextBrowserInteraction)
@@ -187,7 +188,7 @@ class AboutDialog(QDialog):
         layout.addWidget(ui.card(links_holder, title="Links"))
 
         credits_text = "<br>".join(
-            f"\u2022 <a href='{url}' style='color:#00E5FF;'>{name}</a>"
+            f"\u2022 <a href='{url}' style='color:{P.ACCENT};'>{name}</a>"
             for name, url in CREDITS
         )
         credits = QLabel(credits_text)

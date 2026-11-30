@@ -1,3 +1,107 @@
+### v 2.8.6
+
+A feature release: the standalone get_lyrics.py script is now a first-class
+tool inside YTGet. **Tools → Fetch Synchronized Lyrics…** opens a
+dedicated, modeless dialog that scans any music folder, reads each
+track's artist/title tags and fetches time-synced .lrc lyrics via the
+syncedlyrics package, writing a matching sidecar next to every track.
+The same release also carries a full interface refresh: the entire visual
+system was re-graded against a rewritten design-token set — slate-tinted
+glass surfaces, focus rings, pressed states, one radius ladder, restyled
+tabs and text browsers — with no layout or behaviour changes.
+
+#### The Lyrics tool (new)
+
+- **A separate dialog does the whole job.** Pick a folder (defaults to
+  the download folder), press Start, watch the live log and progress
+  bar, stop any time. The dialog is modeless, so the queue keeps
+  downloading while lyrics fetch; closing it mid-run stops the fetch
+  and defers the actual close until the worker thread has ended —
+  destroying a running QThread is a fatal Qt abort.
+- **A dashboard, not a dump.** The run pane shows a gradient progress
+  bar with a live percent chip and four color-coded counters — Found /
+  Not found / Skipped / Errors — updated straight from the engine after
+  every completed file (a new `on_stats` hook feeds a `counts` signal on
+  the worker). The log is a proper dark terminal with monospace font;
+  Copy and Clear buttons sit on its header. A syncedlyrics status chip
+  in the dialog header flags a missing dependency immediately instead
+  of burying the warning in the log, Start is an accent-gradient
+  primary button, Stop a red danger button, and the options column
+  scrolls so nothing is clipped at small window sizes.
+- **Synced-only, verified twice.** The provider is asked for synced
+  lyrics; a result that does not really contain `[mm:ss.xx]` line
+  timestamps is refused inside search_lyrics *and* again on the write
+  path, so a plain-text answer can never become a bogus .lrc file.
+  "[ar:…]"/"[ti:…]" header tags are never mistaken for timing.
+- **Query cleaning with a raw retry.** "(feat. …)", "(Remastered 2011)",
+  "[Explicit]", "(Live …)" and friends are stripped from the search
+  query; if the cleaned query misses, the raw tags are tried.
+- **Resilient and polite.** Network errors retry with exponential
+  backoff + jitter; an optional minimum interval between provider
+  requests spaces lookups out. Audio files are opened read-only and
+  never modified; .lrc writes go through a temp file + atomic rename.
+- **Reports and dry-run.** After a run the folder receives
+  lyrics_report.json (status of every file), lyrics_not_found.txt and
+  lyrics_failed.txt. Dry-run searches without writing anything.
+- **Every option is persisted.** Workers, overwrite, plain-lyrics
+  fallback, word-level karaoke preference, providers, translation
+  language, retries, retry delay, min interval, extensions, query
+  cleaning, dry-run and report writing all live in config.json under
+  the new "LYRICS" key and reappear exactly as left.
+- **Wiring follows the SpotDL pattern.** A dedicated LyricsSettings
+  dataclass (introspection-driven serialisation, normalisation on
+  load — a hand-edited config can never reach the engine), a Qt-free
+  engine module (lyrics_core.py) so tests run headlessly, a thin
+  QObject worker on its own QThread, and the startup banner now
+  reports whether syncedlyrics is importable, next to the spotdl
+  check. syncedlyrics was added to pyproject.toml, requirements.txt
+  and the PyPI dependency list.
+
+#### The interface refresh
+
+A full visual pass over the same layout: no behaviour, spacing or
+shortcut changed, every pixel re-graded against a rewritten design-token
+set.
+
+- **Slate-tinted glass.** The white overlay layers (GLASS_BG/BORDER and
+  every hardcoded `rgba(255,255,255,…)` in dialogs, the lyrics tool, the
+  update manager, the queue card chips and the About dialog) moved to a
+  cool slate tint over a slightly bluer deep-indigo page gradient, so
+  panels read as frosted indigo instead of grey. New FOCUS_BORDER /
+  FOCUS_GLOW / ACCENT_SOFT tokens feed focus rings and soft accent fills.
+- **One radius ladder.** 6/7 for chips, 9 for inputs and buttons,
+  10-12 for cards, 14 for dialog cards and sidebars — previously radii
+  drifted between 6, 8, 10, 11, 12, 16 within a single dialog.
+- **Focus rings everywhere.** URL entry, search box, combos, and every
+  Preferences/Advanced/Lyrics field get a cyan focus border plus a soft
+  glow fill instead of the previous near-invisible border change.
+- **Pressed states.** Primary, ghost, danger and icon buttons gain
+  :pressed treatments, so a click now reads as a click.
+- **Re-graded text tiers.** TEXT_MUTED and TEXT_FAINT are separate,
+  visible steps; disabled text sits on its own slate tone, and the
+  About/popup/disabled tones in the Fusion QPalette were re-tinted to
+  match.
+- **Restyled tab bars and text browsers.** About's tabs and the update
+  manager log previously fell back to Fusion's light defaults inside
+  dark dialogs; both now render dark glass, as does every QTextBrowser.
+- **Refined detail work.** Status chips, progress tracks, scrollbar
+  handles, menu hover, splitter hover, switch track colours (with a
+  latent QColor-cannot-parse-rgba bug fixed), queue-card hover shadows
+  and the lyrics tool's terminal/badges were tuned to the new tokens.
+- **Docs screenshots regenerated.** The app-main/app-queue/app-prefs/
+  app-advanced images were re-rendered from the current build and a new
+  app-lyrics shot was added, on the website, both READMEs and the wiki.
+
+#### Tests
+
+- **tests/test_v286_release.py** — 23 new cases: query cleaning,
+  variant building, synced validation (header tags vs. timing),
+  settings coercion/clamping/round-trip, FetchConfig mapping, file
+  discovery, atomic writes, report contents, live on_stats counter
+  streaming, and full monkeypatched pipeline runs covering found /
+  not-found / skipped / tag-error / dry-run / plain-text-refused /
+  missing-folder paths.
+
 ### v 2.8.5
 
 A queue-management, reliability and compatibility release. Recording

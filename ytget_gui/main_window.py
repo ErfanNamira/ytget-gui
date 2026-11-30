@@ -133,7 +133,7 @@ def _change_type_dialog(
         "Pending so the new type is downloaded. Sizes are refreshed."
     )
     note.setWordWrap(True)
-    note.setStyleSheet("color: rgba(255,255,255,140); font-size: 12px;")
+    note.setObjectName("dlgSubtitle")
     layout.addWidget(note)
 
     buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -688,6 +688,9 @@ class MainWindow(QMainWindow):
             self._post_action_items[value] = action
 
         tools_menu = menubar.addMenu("Tools")
+        self.action_lyrics = tools_menu.addAction(
+            "Fetch Synchronized Lyrics\u2026", self._show_lyrics_tool
+        )
         self.action_crop = tools_menu.addAction(
             "Crop Audio Covers Now", self._start_cover_crop
         )
@@ -889,6 +892,21 @@ class MainWindow(QMainWindow):
         else:
             self.log(
                 "spotdl not found; Spotify links will fail. Install with: pip install spotdl",
+                AppStyles.WARNING_COLOR,
+                "Warning",
+            )
+
+        from ytget_gui.workers.lyrics_worker import (
+            syncedlyrics_available,
+            syncedlyrics_version,
+        )
+
+        if syncedlyrics_available():
+            self.log(f"\U0001f527 syncedlyrics: {syncedlyrics_version() or 'installed'}")
+        else:
+            self.log(
+                "syncedlyrics not found; the Lyrics tool will be unable to search. "
+                "Install with: pip install syncedlyrics",
                 AppStyles.WARNING_COLOR,
                 "Warning",
             )
@@ -1952,6 +1970,37 @@ class MainWindow(QMainWindow):
                 "\u26a0\ufe0f Could not update the startup entry: " + str(error),
                 AppStyles.WARNING_COLOR,
             )
+
+    def _show_lyrics_tool(self) -> None:
+        """Open the Lyrics tool dialog (modeless; it survives while running)."""
+        from ytget_gui.dialogs.lyrics_dialog import LyricsToolDialog
+
+        dialog = getattr(self, "_lyrics_dialog", None)
+        if dialog is not None:
+            dialog.show()
+            dialog.raise_()
+            dialog.activateWindow()
+            return
+
+        try:
+            dialog = LyricsToolDialog(self.settings, self)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("Lyrics tool failed to open")
+            QMessageBox.warning(self, "Lyrics", f"Could not open the Lyrics tool:\n{exc}")
+            return
+
+        # Modeless: the user can keep queuing downloads while lyrics fetch.
+        dialog.setAttribute(Qt.WA_DeleteOnClose)
+        dialog.destroyed.connect(self._forget_lyrics_dialog)
+        self._lyrics_dialog = dialog
+        dialog.show()
+        self.log(
+            "\U0001f3b5 Lyrics tool opened \u2014 pick a music folder and press Start.",
+            AppStyles.INFO_COLOR,
+        )
+
+    def _forget_lyrics_dialog(self, *_args) -> None:
+        self._lyrics_dialog = None
 
     def _show_advanced(self) -> None:
         from ytget_gui.dialogs.advanced import AdvancedOptionsDialog

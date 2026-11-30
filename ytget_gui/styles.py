@@ -9,49 +9,66 @@ from PySide6.QtGui import QFont, QGuiApplication
 
 
 class Palette:
-    """Glassmorphism tokens: deep-indigo base, electric-cyan accent."""
+    """Design tokens for the refined dark-glass theme.
 
-    WINDOW_BG = "#0a0e1a"
-    WIDGET_BG = "#15102e"
-    DIALOG_BG = "#0f1020"
-    LOG_BG = "#07080f"
+    2.8.6 visual refresh: the glass overlays moved from plain white to a cool
+    slate tint (so panels read as frosted indigo rather than grey), the
+    electric-cyan accent was deepened a step and paired with a softer azure
+    for gradients, and every text/border tier was re-graded so muted and faint
+    are actually distinguishable on the new, slightly bluer page gradient.
+    """
 
-    TEXT = "#F4F4F8"
-    TEXT_MUTED = "rgba(255, 255, 255, 150)"
-    TEXT_FAINT = "rgba(255, 255, 255, 120)"
+    # Surfaces (deep indigo)
+    WINDOW_BG = "#0B0F1E"
+    WIDGET_BG = "#141A2E"
+    DIALOG_BG = "#0E1322"
+    LOG_BG = "#05070D"
 
-    ACCENT = "#00E5FF"
-    ACCENT_ALT = "#7C4DFF"
-    ACCENT_HOVER = "#33EEFF"
-    SUCCESS = "#22D3A5"
+    # Text tiers
+    TEXT = "#F2F5FA"
+    TEXT_MUTED = "rgba(226, 232, 240, 162)"
+    TEXT_FAINT = "rgba(148, 163, 184, 132)"
+
+    # Accents
+    ACCENT = "#00D9FF"
+    ACCENT_ALT = "#8B5CF6"
+    ACCENT_HOVER = "#33E0FF"
+    SUCCESS = "#34D399"
     ERROR = "#F87171"
     WARNING = "#FBBF24"
-    INFO = "#60A5FA"
+    INFO = "#7DB1FF"
 
-    GLASS_BG = "rgba(255, 255, 255, 15)"
-    GLASS_BG_HOVER = "rgba(255, 255, 255, 25)"
-    GLASS_BORDER = "rgba(255, 255, 255, 30)"
-    GLASS_BORDER_HOVER = "rgba(255, 255, 255, 50)"
-    DIVIDER = "rgba(255, 255, 255, 20)"
-    POPUP_BG = "rgba(20, 20, 40, 240)"
+    # Glass — slate-tinted overlays
+    GLASS_BG = "rgba(148, 163, 184, 16)"
+    GLASS_BG_HOVER = "rgba(148, 163, 184, 30)"
+    GLASS_BORDER = "rgba(148, 163, 184, 38)"
+    GLASS_BORDER_HOVER = "rgba(148, 163, 184, 60)"
+    DIVIDER = "rgba(148, 163, 184, 28)"
+    POPUP_BG = "rgba(18, 23, 42, 246)"
+
+    # Focus / soft-accent fills
+    FOCUS_BORDER = "rgba(0, 217, 255, 130)"
+    FOCUS_GLOW = "rgba(0, 217, 255, 14)"
+    ACCENT_SOFT_BG = "rgba(0, 217, 255, 22)"
+    ACCENT_SOFT_BORDER = "rgba(0, 217, 255, 55)"
 
     PAGE_GRADIENT = (
         "qlineargradient(x1:0, y1:0, x2:1, y2:1, "
-        "stop:0 #0a0e1a, stop:0.3 #15102e, stop:0.6 #1e1b4b, stop:1 #0c1733)"
+        "stop:0 #0B0F1E, stop:0.35 #101634, stop:0.7 #1C1B4B, stop:1 #0C1730)"
     )
     ACCENT_GRADIENT = (
-        "qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #00E5FF, stop:1 #00B8FF)"
+        "qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #00D9FF, stop:1 #4D9FFF)"
     )
     ACCENT_GRADIENT_HOVER = (
-        "qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #33EEFF, stop:1 #33CCFF)"
+        "qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #33E0FF, stop:1 #66B0FF)"
     )
     PROGRESS_GRADIENT = (
         "qlineargradient(x1:0, y1:0, x2:1, y2:0, "
-        "stop:0 #00E5FF, stop:0.5 #7C4DFF, stop:1 #00B8FF)"
+        "stop:0 #00D9FF, stop:0.5 #8B5CF6, stop:1 #4D9FFF)"
     )
 
-    UI_FONTS = '"Inter", "SF Pro Display", "Segoe UI", sans-serif'
-    MONO_FONTS = '"JetBrains Mono", "Fira Code", Consolas, monospace'
+    UI_FONTS = '"Inter", "SF Pro Text", "Segoe UI Variable", "Segoe UI", sans-serif'
+    MONO_FONTS = '"JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "SF Mono", monospace'
 
 
 def dpi_scale() -> float:
@@ -145,16 +162,19 @@ QPushButton {{
     color: {Palette.TEXT};
     font-size: {int(13 * s)}px;
     padding: {int(10 * s)}px;
-    border-radius: {int(8 * s)}px;
+    border-radius: {int(9 * s)}px;
     border: 1px solid {Palette.GLASS_BORDER};
 }}
 QPushButton:hover {{
     background-color: {Palette.GLASS_BG_HOVER};
     border: 1px solid {Palette.GLASS_BORDER_HOVER};
 }}
+QPushButton:pressed {{
+    background-color: rgba(148, 163, 184, 40);
+}}
 QPushButton:disabled {{
-    background-color: rgba(255, 255, 255, 10);
-    color: rgba(255, 255, 255, 80);
+    background-color: rgba(148, 163, 184, 10);
+    color: rgba(148, 163, 184, 90);
 }}
 """
 
@@ -170,9 +190,9 @@ QListWidget {{
     border: none;
 }}
 QListWidget::item:selected {{
-    background-color: rgba(0, 229, 255, 40);
+    background-color: {Palette.ACCENT_SOFT_BG};
     color: #ffffff;
-    border-radius: {int(8 * s)}px;
+    border-radius: {int(9 * s)}px;
 }}
 """
 
@@ -182,11 +202,11 @@ def _log_qss(scale: float) -> str:
     s = scale
     return f"""
 background-color: {Palette.LOG_BG};
-color: {Palette.TEXT};
+color: {Palette.TEXT_MUTED};
 font-family: {Palette.MONO_FONTS};
 font-size: {int(12 * s)}px;
 border: 1px solid {Palette.GLASS_BORDER};
-border-radius: {int(8 * s)}px;
+border-radius: {int(9 * s)}px;
 """
 
 
@@ -202,7 +222,7 @@ QDialog {{
 QGroupBox {{
     font-weight: bold;
     border: 1px solid {Palette.GLASS_BORDER};
-    border-radius: {int(12 * s)}px;
+    border-radius: {int(13 * s)}px;
     margin-top: 1ex;
     background: {Palette.GLASS_BG};
 }}
@@ -219,15 +239,15 @@ QCheckBox::indicator, QRadioButton::indicator {{
 QCheckBox::indicator:checked {{
     background-color: {Palette.ACCENT};
     border: 1px solid {Palette.ACCENT};
-    border-radius: {int(4 * s)}px;
+    border-radius: {int(5 * s)}px;
 }}
 QCheckBox::indicator:unchecked {{
     background-color: {Palette.GLASS_BG};
     border: 1px solid {Palette.GLASS_BORDER};
-    border-radius: {int(4 * s)}px;
+    border-radius: {int(5 * s)}px;
 }}
 QCheckBox::indicator:disabled {{
-    background-color: rgba(255, 255, 255, 10);
+    background-color: rgba(148, 163, 184, 10);
 }}
 QRadioButton::indicator:checked {{
     background-color: {Palette.ACCENT};
@@ -243,13 +263,13 @@ QLineEdit, QComboBox, QSpinBox {{
     background-color: {Palette.GLASS_BG};
     color: {Palette.TEXT};
     border: 1px solid {Palette.GLASS_BORDER};
-    border-radius: {int(8 * s)}px;
+    border-radius: {int(9 * s)}px;
     padding: {int(6 * s)}px;
     font-size: {int(13 * s)}px;
 }}
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{
-    border: 1px solid {Palette.ACCENT};
-    background-color: rgba(0, 229, 255, 15);
+    border: 1px solid {Palette.FOCUS_BORDER};
+    background-color: {Palette.FOCUS_GLOW};
 }}
 """
 

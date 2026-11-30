@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "2.8.5"
+__version__ = "2.8.6"
 
 APP_NAME = "YTGet"
 ORG_NAME = "YTGet"

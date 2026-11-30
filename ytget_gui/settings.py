@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Mapping
 
 from ytget_gui import _version
+from ytget_gui.lyrics_settings import LyricsSettings
 from ytget_gui.formats import (
     build_resolution_presets,
     ensure_best_fallback,
@@ -486,6 +487,7 @@ class AppSettings:
 
     # --- Nested ---
     SPOTDL: SpotDLSettings = field(default_factory=SpotDLSettings)
+    LYRICS: LyricsSettings = field(default_factory=LyricsSettings)
 
     # ------------------------------------------------------------------
     # Lifecycle
@@ -633,7 +635,7 @@ class AppSettings:
         download_dir = values.get("DOWNLOADS_DIR")
 
         for key, value in values.items():
-            if key in ("DOWNLOADS_DIR", "SPOTDL"):
+            if key in ("DOWNLOADS_DIR", "SPOTDL", "LYRICS"):
                 continue
             if not hasattr(self, key):
                 log.debug("Ignoring unknown setting %r", key)
@@ -645,6 +647,12 @@ class AppSettings:
             self.SPOTDL = spotdl
         elif isinstance(spotdl, dict):
             self.SPOTDL = SpotDLSettings.from_dict(spotdl)
+
+        lyrics = values.get("LYRICS")
+        if isinstance(lyrics, LyricsSettings):
+            self.LYRICS = lyrics
+        elif isinstance(lyrics, dict):
+            self.LYRICS = LyricsSettings.from_dict(lyrics)
 
         self._sanitise()
 
@@ -660,6 +668,7 @@ class AppSettings:
             except (TypeError, ValueError, OverflowError):
                 pass
         self.SPOTDL.normalise()
+        self.LYRICS.normalise()
 
         # An empty cookies/archive field must fall back to the canonical
         # location rather than becoming Path(".").
@@ -676,6 +685,7 @@ class AppSettings:
         data: Dict[str, Any] = {k: getattr(self, k) for k in _PLAIN_KEYS}
         data.update({k: str(getattr(self, k)) for k in _PATH_KEYS})
         data["SPOTDL"] = self.SPOTDL.to_dict()
+        data["LYRICS"] = self.LYRICS.to_dict()
         data["_schema"] = self.VERSION
         return data
 
@@ -743,6 +753,10 @@ class AppSettings:
         spotdl = data.get("SPOTDL")
         if isinstance(spotdl, dict):
             self.SPOTDL = SpotDLSettings.from_dict(spotdl)
+
+        lyrics = data.get("LYRICS")
+        if isinstance(lyrics, dict):
+            self.LYRICS = LyricsSettings.from_dict(lyrics)
 
         # Download dir first: templates depend on it.
         dl = data.get("DOWNLOADS_DIR")

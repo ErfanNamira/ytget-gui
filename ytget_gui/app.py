@@ -52,7 +52,7 @@ def build_dark_palette() -> QPalette:
     alt = QColor(Palette.WIDGET_BG)
     text = QColor(Palette.TEXT)
     accent = QColor(Palette.ACCENT)
-    disabled = QColor(120, 120, 132)
+    disabled = QColor(118, 125, 148)
 
     for role in (QPalette.Window, QPalette.Base, QPalette.Button, QPalette.ToolTipBase):
         pal.setColor(role, bg)
@@ -70,7 +70,7 @@ def build_dark_palette() -> QPalette:
     pal.setColor(QPalette.LinkVisited, QColor(Palette.ACCENT_ALT))
 
     pal.setColor(QPalette.Mid, alt)
-    pal.setColor(QPalette.Midlight, QColor(40, 40, 62))
+    pal.setColor(QPalette.Midlight, QColor(46, 52, 76))
     pal.setColor(QPalette.Dark, QColor(6, 8, 16))
     pal.setColor(QPalette.Shadow, QColor(0, 0, 0))
 

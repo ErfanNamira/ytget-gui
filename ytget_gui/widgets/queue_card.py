@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from ytget_gui.queue.model import QueueItem, Status
+from ytget_gui.styles import Palette as P
 from ytget_gui.utils.text import clamp, human_bytes
 
 __all__ = ["QueueCard"]
@@ -57,26 +58,29 @@ _DEFAULT_TITLE_WIDTH = 360
 # never shrink again.
 _MIN_CARD_WIDTH = 320
 
+# 2.8.6 refresh: status chips follow the re-graded palette — softer fills,
+# borders matched to each tier, and the neutral PENDING chip on the slate
+# tint instead of pure grey so it sits inside the same glass family.
 _CHIP_STYLES = {
     Status.PENDING: (
-        "background: rgba(107, 114, 128, 40); color: #9CA3AF; "
-        "border: 1px solid rgba(107, 114, 128, 60);"
+        f"background: rgba(148, 163, 184, 30); color: #AEB9CF; "
+        f"border: 1px solid rgba(148, 163, 184, 60);"
     ),
     Status.DOWNLOADING: (
-        "background: rgba(0, 229, 255, 30); color: #00E5FF; "
-        "border: 1px solid rgba(0, 229, 255, 80);"
+        f"background: {P.ACCENT_SOFT_BG}; color: {P.ACCENT}; "
+        f"border: 1px solid {P.ACCENT_SOFT_BORDER};"
     ),
     Status.COMPLETED: (
-        "background: rgba(34, 211, 165, 30); color: #22D3A5; "
-        "border: 1px solid rgba(34, 211, 165, 80);"
+        "background: rgba(52, 211, 153, 26); color: #34D399; "
+        "border: 1px solid rgba(52, 211, 153, 70);"
     ),
     Status.ERROR: (
-        "background: rgba(248, 113, 113, 30); color: #F87171; "
-        "border: 1px solid rgba(248, 113, 113, 80);"
+        "background: rgba(248, 113, 113, 26); color: #F87171; "
+        "border: 1px solid rgba(248, 113, 113, 70);"
     ),
     Status.CANCELLED: (
-        "background: rgba(251, 191, 36, 28); color: #FBBF24; "
-        "border: 1px solid rgba(251, 191, 36, 70);"
+        "background: rgba(251, 191, 36, 24); color: #FBBF24; "
+        "border: 1px solid rgba(251, 191, 36, 60);"
     ),
 }
 _DEFAULT_CHIP = _CHIP_STYLES[Status.PENDING]
@@ -532,9 +536,9 @@ class QueueCard(QFrame):
         self._elevated = on
         if on:
             shadow = QGraphicsDropShadowEffect()
-            shadow.setBlurRadius(16)
-            shadow.setColor(QColor(0, 0, 0, 60))
-            shadow.setOffset(0, 2)
+            shadow.setBlurRadius(18)
+            shadow.setColor(QColor(0, 0, 0, 70))
+            shadow.setOffset(0, 3)
             self._shadow = shadow
             self.setGraphicsEffect(shadow)
         else:
