@@ -23,6 +23,7 @@ from __future__ import annotations
 import faulthandler
 import logging
 import logging.handlers
+import os
 import sys
 import threading
 import time
@@ -41,6 +42,31 @@ _crash_file: Optional[IO[str]] = None
 _log_dir: Optional[Path] = None
 
 
+def _restrict_permissions(path: Path) -> None:
+    """Owner-only on POSIX: log text can carry URLs, paths and error bodies
+    from this user's sessions, which other local accounts have no business
+    reading (CWE-732). Best-effort by design."""
+    if os.name == "nt":
+        return
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+
+
+class _PrivateRotatingFileHandler(logging.handlers.RotatingFileHandler):
+    """RotatingFileHandler that re-applies 0600 after every rollover,
+    because doRollover() recreates the file with the default umask."""
+
+    def _open(self):  # noqa: N802 - logging API
+        stream = super()._open()
+        try:
+            os.chmod(self.baseFilename, 0o600)
+        except OSError:
+            pass
+        return stream
+
+
 def log_dir() -> Optional[Path]:
     return _log_dir
 
@@ -52,6 +78,7 @@ def _open_crash_file(directory: Path) -> Optional[IO[str]]:
         if path.is_file() and path.stat().st_size > _CRASH_LOG_MAX_BYTES:
             path.replace(directory / "crash.old.log")
         handle = open(path, "a", encoding="utf-8", buffering=1)
+        _restrict_permissions(path)
         handle.write(
             f"\n=== {_version.APP_NAME} {_version.__version__} session "
             f"{time.strftime('%Y-%m-%d %H:%M:%S')} (Python {sys.version.split()[0]}, "
@@ -121,7 +148,12 @@ def install(data_dir: Path, *, verbose: bool = False) -> Optional[Path]:
     directory = Path(data_dir) / "logs"
     try:
         directory.mkdir(parents=True, exist_ok=True)
-        handler = logging.handlers.RotatingFileHandler(
+        if os.name != "nt":
+            try:
+                os.chmod(directory, 0o700)
+            except OSError:
+                pass
+        handler = _PrivateRotatingFileHandler(
             directory / "ytget.log",
             maxBytes=_LOG_BYTES,
             backupCount=_LOG_BACKUPS,

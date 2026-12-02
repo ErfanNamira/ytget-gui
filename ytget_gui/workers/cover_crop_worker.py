@@ -164,6 +164,9 @@ class CoverCropWorker(QObject):
         """Centre-crop image bytes to a square JPEG, or None if already square."""
         from PIL import Image
 
+        from ytget_gui.utils.images import apply_image_limits
+
+        apply_image_limits()
         try:
             with Image.open(io.BytesIO(data)) as image:
                 if image.width == image.height:
@@ -185,6 +188,9 @@ class CoverCropWorker(QObject):
     def _square_size(data: bytes) -> tuple[int, int]:
         from PIL import Image
 
+        from ytget_gui.utils.images import apply_image_limits
+
+        apply_image_limits()
         with Image.open(io.BytesIO(data)) as image:
             return image.size
 

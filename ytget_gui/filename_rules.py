@@ -113,7 +113,10 @@ def normalise_rules(raw: Any) -> Dict[str, Dict[str, str]]:
 
     Unknown slots are dropped, missing ones are added as "global", and a
     stale or hand-edited choice falls back to "global" -- never to a value
-    that could change how an existing user's files are named.
+    that could change how an existing user's files are named. Custom
+    templates are additionally re-validated with the same rules the dialog
+    enforces: a hand-edited config value containing path separators or
+    unknown fields must not reach the yt-dlp output template (CWE-22).
     """
     rules = default_rules()
     if not isinstance(raw, Mapping):
@@ -126,6 +129,11 @@ def normalise_rules(raw: Any) -> Dict[str, Dict[str, str]]:
             continue
         choice = str(entry.get("format") or GLOBAL_CHOICE)
         custom = str(entry.get("custom") or "").strip()[:MAX_TEMPLATE_LENGTH]
+        if choice == "custom" and not template_is_valid(custom):
+            # Unusable stored template: fall back to the general setting
+            # rather than letting an unsafe literal into the -o template.
+            choice = GLOBAL_CHOICE
+            custom = ""
         rules[key] = {
             "format": choice if choice in _RULE_VALUES else GLOBAL_CHOICE,
             "custom": custom,
@@ -254,6 +262,12 @@ def validate_template(text: str) -> Tuple[bool, str]:
     if not found:
         return False, "Include at least one field, e.g. %(title)s"
     return True, ""
+
+
+def template_is_valid(text: str) -> bool:
+    """validate_template without the error message, for load-time checks."""
+    ok, _error = validate_template(text)
+    return ok
 
 
 def uses_track_number(template: Optional[str]) -> bool:

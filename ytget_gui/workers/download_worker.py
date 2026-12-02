@@ -330,7 +330,13 @@ class DownloadWorker(BaseDownloadWorker):
         self._flat_album_name = ""
         self._name_template = ""
         self._name_choice = "default"
-        self._name_suffix = str(item.get("name_suffix") or "").strip()
+        # Defence in depth for the queue-loaded value: safe_stem removes path
+        # separators/".."/quotes, so the suffix can never steer the -o
+        # template outside DOWNLOADS_DIR even if it arrived by a path that
+        # skipped QueueItem.from_dict's own sanitisation. An empty suffix
+        # must stay empty (safe_stem alone would return "Unknown").
+        raw_suffix = str(item.get("name_suffix") or "").strip()
+        self._name_suffix = safe_stem(raw_suffix) if raw_suffix else ""
         self._attempt = 0
         self._max_attempts = max(0, int(getattr(settings, "AUTO_RETRY_COUNT", 3) or 0))
         self._started_at = 0.0
@@ -1642,7 +1648,9 @@ class DownloadWorker(BaseDownloadWorker):
 
             # Only set when another queued item for this URL already
             # targets the same container, so single items keep the plain
-            # "%(title)s.%(ext)s" naming.
+            # "%(title)s.%(ext)s" naming. The "%" escape keeps a literal
+            # percent in the suffix from opening a template field here
+            # (the forced-title branch below escapes the whole string).
             tag = f" {self._name_suffix}" if self._name_suffix else ""
             if (
                 self._should_force_title(is_playlist)
@@ -1653,7 +1661,7 @@ class DownloadWorker(BaseDownloadWorker):
                 forced = safe_stem(self.title + tag).replace("%", "%%")
                 filename = forced + ".%(ext)s"
             else:
-                filename = f"{stub}{tag}.%(ext)s"
+                filename = f"{stub}{tag.replace('%', '%%')}.%(ext)s"
             self._flat_album_name = ""
             # base here intentionally contains yt-dlp template fields such as
             # %(playlist_title)s, so it must not be escaped.

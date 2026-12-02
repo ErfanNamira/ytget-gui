@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Sequence
 
 from ytget_gui.formats import normalise_video_selector
-from ytget_gui.utils.paths import replace_with_retry
+from ytget_gui.utils.paths import replace_with_retry, safe_stem
 from ytget_gui.utils.validators import is_supported_url
 
 log = logging.getLogger(__name__)
@@ -213,6 +213,12 @@ class QueueItem:
                 return default
         duration = as_float(data.get("duration"))
         playlist = data.get("is_playlist", False)
+        # safe_stem strips path separators, "..", quotes and control
+        # characters: a hand-edited or shared queue.json must not be able to
+        # steer the yt-dlp output template outside DOWNLOADS_DIR (CWE-22).
+        # An empty suffix stays empty (safe_stem("") is "Unknown", which
+        # would rename every unsuffixed file).
+        raw_suffix = str(data.get("name_suffix") or "").strip()[:40]
         return cls(
             url=url,
             title=str(data.get("title") or ""),
@@ -241,7 +247,7 @@ class QueueItem:
             output_path=str(data.get("output_path") or ""),
             output_count=max(0, as_int(data.get("output_count"))),
             filesize=cls._parse_size(data.get("filesize")),
-            name_suffix=str(data.get("name_suffix") or "")[:40].strip(),
+            name_suffix=safe_stem(raw_suffix) if raw_suffix else "",
             options=cls._parse_options(data.get("options")),
         )
 

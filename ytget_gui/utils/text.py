@@ -46,13 +46,42 @@ def cache_key(value: str, max_len: int = 120) -> str:
         return "unknown"
     s = _UNSAFE_CACHE_CHARS.sub("_", s)
     if len(s) > max_len:
-        digest = hashlib.sha1(s.encode("utf-8")).hexdigest()[:10]
+        digest = hashlib.sha1(s.encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
         s = f"{s[: max_len - 11]}_{digest}"
     return s
 
 
 def url_digest(url: str) -> str:
-    return hashlib.sha1((url or "").encode("utf-8")).hexdigest()
+    # Cache-key digest, not a security primitive (hence the explicit flag).
+    return hashlib.sha1((url or "").encode("utf-8"), usedforsecurity=False).hexdigest()
+
+
+def redact_url_credentials(url: str) -> str:
+    """Strip any user:password component before a URL is shown or logged.
+
+    Proxy URLs legitimately carry credentials (``http://user:pass@host:port``),
+    and the console log has a one-click Copy button meant for bug reports;
+    the credentials must not travel with it (CWE-532).
+    """
+    text = str(url or "").strip()
+    scheme, sep, rest = text.partition("://")
+    if not sep or not rest:
+        return text
+    # The authority ends at the first path/query/fragment separator; an "@"
+    # after that belongs to the path and must not be treated as userinfo.
+    cut = len(rest)
+    for marker in ("/", "?", "#"):
+        index = rest.find(marker)
+        if index != -1:
+            cut = min(cut, index)
+    authority = rest[:cut]
+    tail = rest[cut:]
+    credentials, at, host = authority.rpartition("@")
+    if not at or not credentials:
+        return text
+    # Keep an explicit "***" in the userinfo position as a hint that
+    # credentials were configured, without printing them.
+    return f"{scheme}://***@{host}{tail}"
 
 
 def repair_mojibake(text: str) -> str:

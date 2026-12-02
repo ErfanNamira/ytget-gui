@@ -503,6 +503,9 @@ class ThumbFetcher(QObject):
     def _convert_avif(self, path: Path) -> Optional[Path]:
         """Qt has no built-in AVIF reader, so convert or the card shows blank."""
         jpg = path.with_suffix(".jpg")
+        from ytget_gui.utils.images import apply_image_limits
+
+        apply_image_limits()
         try:
             from PIL import Image
 

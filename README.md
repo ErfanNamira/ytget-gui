@@ -48,14 +48,17 @@ grab a single clip or archive an entire channel, with full control over naming, 
 
 ---
 
-## 🆕 What's New in 2.8.6
+## 🆕 What's New in 2.8.7
 
-- 🎨 **Interface refresh** — the whole visual system reworked around one refined design-token set: slate-tinted glass surfaces, re-graded text tiers (muted vs. faint are now actually distinguishable), focus rings on every text field, pressed states on the buttons, restyled tabs, menus and tooltips, a softer indigo page gradient and a calmer console. Same layout, same behaviour — a cleaner, more legible dark-glass look across the main window, Preferences, Advanced, the Lyrics tool, the update manager and About.
-- 🎤 **Lyrics tool (new)** — **Tools → Fetch Synchronized Lyrics…** opens a dedicated dialog that scans any music folder, reads each track's artist/title tags and fetches **time-synced .lrc lyrics** for it via [syncedlyrics](https://pypi.org/project/syncedlyrics/). Built on the get_lyrics engine: synced-only results are verified twice (a plain-text answer is never saved as .lrc), messy tags like “(feat. …)” / “(Remastered 2011)” are cleaned out of queries, retries use exponential backoff, writes are atomic, and Stop finishes in-flight lookups cleanly. Workers, providers, translation language, dry-run and politeness settings all live in the dialog and persist in `config.json`.
-- 🩺 **Startup diagnostics know about the lyrics engine** — the console banner now reports whether `syncedlyrics` is importable, right next to the spotdl check.
-- 🧪 **22 new release tests** cover the lyrics engine end-to-end: query cleaning, sync validation, settings persistence, discovery, atomic writes, reports and a monkeypatched full run.
+- 🔒 **Security audit release** — a full audit of the source tree confirmed the app's core guarantees (no shell invocation anywhere, argv-list subprocess execution, `--ignore-config` on every yt-dlp run, a blocklist on user-supplied extra arguments, TLS pinned on for update downloads) and closed every gap it found. Every fix ships with a regression test.
+- 🛡️ **Path traversal closed** — a shared or hand-edited `queue.json` can no longer steer downloads outside the downloads folder via a crafted `name_suffix`, and hand-edited custom filename templates are re-validated on load instead of trusting the dialog.
+- 🚫 **Argument injection closed** — the SpotDL yt-dlp/ffmpeg passthrough fields are now screened against the same blocklist as the main extra-arguments field (on load *and* at the point of use), and the SpotDL output template can no longer escape the downloads folder.
+- 🧹 **Privacy in logs** — proxy credentials (`user:password@`) are redacted from the console log, and log files are now owner-only (`0600`) on Linux/macOS (plus a user-only `cookies.txt` ACL on Windows).
+- 🪟 **Windows hardening** — power actions resolve `shutdown.exe`/`rundll32.exe` from `System32` instead of the CWD-first search order, autostart uses correct argv quoting, and the Explorer "show in folder" call rejects paths containing quotes.
+- ⚖️ **Resource limits** — a 40 MP decompression-bomb ceiling for embedded cover art, a 5,000-link cap for Import Links, and a 512 KiB cap on lyric provider responses.
+- 🧪 **345 tests** (35 new security regression tests), `bandit` clean of high findings, `pip-audit` clean for the project's own requirement set.
 
-Everything from 2.8.5 — in-place type changes, the yt-dlp 2026.10.26+ compatibility fixes, codec-aware size estimates and request pacing — is still there. See the full history in [CHANGELOG.md](./CHANGELOG.md) and [RELEASE_NOTES.md](./RELEASE_NOTES.md).
+Everything from 2.8.6 — the interface refresh, the Lyrics tool, codec-aware size estimates, request pacing — is still there. See the full history in [CHANGELOG.md](./CHANGELOG.md) and [RELEASE_NOTES.md](./RELEASE_NOTES.md).
 
 ---
 

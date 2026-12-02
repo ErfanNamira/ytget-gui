@@ -44,18 +44,27 @@ EXPORT_SCOPES: Tuple[Tuple[str, str], ...] = (
 )
 
 
+# The review table builds one widget row per link on the GUI thread, so a
+# pathological import file must not be able to freeze the app (CWE-400).
+MAX_IMPORT_LINKS = 5000
+
+
 def parse_link_file(text: str) -> Tuple[List[Tuple[str, str]], int]:
     """Return ``([(url, format_label_or_empty)], skipped_line_count)``.
 
     One link per line. Blank lines and comments are ignored silently; anything
     else that does not look like a URL is counted as skipped so the caller can
-    report it instead of losing it quietly.
+    report it instead of losing it quietly. Parsing stops after
+    MAX_IMPORT_LINKS links; the rest are counted as skipped.
     """
     pairs: List[Tuple[str, str]] = []
     skipped = 0
     seen: set[str] = set()
 
     for raw in text.splitlines():
+        if len(pairs) >= MAX_IMPORT_LINKS:
+            skipped += 1
+            continue
         line = raw.strip().strip("\ufeff")
         if not line or line.startswith(_COMMENT):
             continue

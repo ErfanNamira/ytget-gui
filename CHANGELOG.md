@@ -1,3 +1,97 @@
+### v 2.8.7
+
+A security and hardening release. A full audit of the 2.8.6 source tree
+(OWASP-oriented, CWE-classified) confirmed the architecture's core
+guarantees — no shell invocation anywhere, argv-list subprocess calls,
+`--ignore-config` on every yt-dlp run, a blocklist on user-supplied
+yt-dlp extra arguments, TLS pinned on for software updates, GitHub-repo
+pinned download URLs, zip-slip-guarded Deno extraction — and closed
+every gap the audit found. No feature was removed; behaviour only
+changes where a security fix requires it, and every fix carries a
+regression test (see `tests/test_v287_security.py`).
+
+#### Security fixes
+
+- **Path traversal via a shared queue file (CWE-22).** A hand-edited or
+  downloaded `queue.json` could set an item's `name_suffix` to
+  `../../../somewhere` and steer the next download's output template
+  outside the downloads folder. The suffix is now sanitised on queue
+  load *and* again where the worker builds the yt-dlp `-o` template,
+  which also escapes literal `%` so a suffix can no longer inject
+  output-template fields.
+- **SpotDL argument injection (CWE-78).** The `SPOTDL_YT_DLP_ARGS`
+  passthrough is forwarded to the yt-dlp that spotdl embeds, but was
+  never screened; a hand-edited `config.json` could smuggle `--exec`
+  (arbitrary command execution) into the next Spotify download. Both
+  passthrough fields (`SPOTDL_YT_DLP_ARGS`, `SPOTDL_FFMPEG_ARGS`) are
+  now validated on load with the same blocklist the main "extra
+  yt-dlp arguments" field uses, and re-screened at the point of use.
+- **SpotDL output template escape (CWE-22).** An absolute path or `..`
+  segment in `SPOTDL_OUTPUT` escaped the downloads folder; the template
+  is now re-validated on load and in the worker (subfolders via `/`
+  remain supported).
+- **Unsafe stored filename templates (CWE-22).** Custom filename
+  templates were only validated in the Preferences dialog, so a
+  hand-edited `config.json` could carry `../` or unknown fields
+  straight into the output template. Both the per-site rule table and
+  the global `CUSTOM_FILENAME_TEMPLATE` are now re-validated on load
+  and degrade to the default naming when unusable.
+- **Markup injection in the Lyrics tool log (CWE-79).** Titles and
+  artists read from local audio tags (attacker-controllable in
+  downloaded files) were appended to the log view as rich text; a
+  crafted tag could spoof or deface the log. All log text is now
+  HTML-escaped.
+- **Proxy credentials in the console log (CWE-532).** The "Active:"
+  startup line echoed the proxy URL verbatim, including any
+  `user:password@` userinfo, and that log has a one-click Copy button
+  meant for bug reports. Credentials are now redacted to `***` on the
+  way to the log (the actual setting is untouched).
+- **Unqualified Windows power-action binaries (CWE-426).** Shutdown /
+  Restart / Sleep resolved `shutdown.exe` / `rundll32.exe` through the
+  CreateProcess search order, which probes the current working
+  directory first. They now resolve explicitly from
+  `%SystemRoot%\System32`; the macOS commands resolve via `PATH`.
+- **Windows autostart quoting (CWE-78).** The `Run`-key value is now
+  built with proper Windows argv quoting (embedded quotes doubled) —
+  the previous naive quoting could not split an argument early, but is
+  now correct by construction.
+- **Explorer `"/select"` argument injection (CWE-78, defence in
+  depth).** The one string-form `Popen` left in the app quoted the
+  selected path inside a command string; a quote character arriving
+  via a hand-edited queue entry is now rejected and falls back to
+  opening the containing folder.
+
+#### Hardening
+
+- **Log files are owner-only on POSIX (CWE-732).** `ytget.log`,
+  `crash.log` and the `logs/` directory are created 0600/0700, and the
+  rotation handler re-applies the mode after every rollover.
+- **Windows cookie-jar ACL (CWE-732).** `cookies.txt` now gets a
+  best-effort user-only ACL via `icacls` (POSIX already used 0600).
+- **Decompression-bomb ceiling for embedded art (CWE-400).** Pillow's
+  ~179 MP default ceiling is tightened to 40 MP for cover-art cropping
+  and AVIF thumbnail conversion, so a crafted image raises inside the
+  existing per-file error handling instead of costing hundreds of
+  megabytes.
+- **Link import capped (CWE-400).** The Import Links dialog parses at
+  most 5000 links per file instead of building an unbounded table on
+  the GUI thread.
+- **Lyric size cap (CWE-400).** A provider response larger than 512 KiB
+  is refused instead of being written verbatim to a `.lrc` sidecar.
+- **Cache-key hashes flagged `usedforsecurity=False`** so they are not
+  mistaken for (or weakened as) a security primitive.
+
+#### Notes
+
+- The update manager still verifies TLS and pins downloads to the
+  official GitHub release repositories of yt-dlp, spotdl and Deno;
+  checksums/signatures are not published by those projects in a form
+  the app could verify offline, so supply-chain trust remains
+  "GitHub over TLS".
+- `requirements.txt` intentionally stays unpinned; install the latest
+  releases to pick up upstream security fixes (this release was
+  audited against yt-dlp 2026.11.x, PySide6 6.12, requests 2.32+).
+
 ### v 2.8.6
 
 A feature release: the standalone get_lyrics.py script is now a first-class

@@ -56,6 +56,10 @@ __all__ = [
 
 DEFAULT_EXTENSIONS = DEFAULT_LYRICS_EXTENSIONS
 
+# Provider responses are written to .lrc sidecars; a real song lyric is a
+# few kB, so anything past this is treated as a hostile/broken response.
+MAX_LYRICS_BYTES = 512 * 1024
+
 # A real LRC timestamp tag at the start of a line, e.g. "[01:23.45]" or
 # "[01:23:456]". Header tags like "[ar:...]" / "[ti:...]" start with a
 # letter, never a digit, so they cannot be mistaken for synced content.
@@ -261,7 +265,15 @@ def search_lyrics(
 # ============================================================
 
 def atomic_write_lrc(target: Path, text: str) -> None:
-    """Write via a temp file + rename so an interrupt never corrupts."""
+    """Write via a temp file + rename so an interrupt never corrupts.
+
+    A hostile or misbehaving provider response is capped: lyrics are text,
+    and anything past a few hundred kilobytes is not a song (CWE-400).
+    """
+    if len(text) > MAX_LYRICS_BYTES:
+        raise ValueError(
+            f"Lyrics response too large ({len(text)} bytes); refusing to write."
+        )
     tmp = target.with_suffix(target.suffix + ".tmp")
     tmp.write_text(text, encoding="utf-8")
     os.replace(tmp, target)

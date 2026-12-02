@@ -52,7 +52,10 @@ def launch_command(minimized: bool, delay: int) -> List[str]:
 
 def _quote(argv: List[str]) -> str:
     if is_windows():
-        return " ".join(f'"{part}"' if " " in part else part for part in argv)
+        # Classic Windows argv quoting: wrap every part in double quotes and
+        # double any embedded quote, so no part can terminate early and
+        # re-parse the rest as a fresh argument (CWE-78).
+        return " ".join(f'"{part.replace(chr(34), chr(34) * 2)}"' for part in argv)
     return " ".join(shlex.quote(part) for part in argv)
 
 

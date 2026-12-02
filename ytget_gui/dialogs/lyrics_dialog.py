@@ -13,6 +13,7 @@ in the corner while the queue keeps downloading.
 
 from __future__ import annotations
 
+import html
 import logging
 from pathlib import Path
 from typing import Optional
@@ -736,7 +737,12 @@ class LyricsToolDialog(QDialog):
     # ==================================================================
 
     def _append_log(self, text: str, colour: str) -> None:
-        self.log_view.append(f'<span style="color:{colour}">{text}</span>')
+        # Titles/artists come straight from local file tags, and exception
+        # text from providers; QTextEdit.append() renders rich text, so both
+        # must be escaped or a crafted tag can spoof the log (CWE-79).
+        self.log_view.append(
+            f'<span style="color:{html.escape(colour)}">{html.escape(text)}</span>'
+        )
         # Cap the buffer so a 10k-track library can't grow it without bound.
         doc = self.log_view.document()
         if doc.blockCount() > _LOG_LINE_CAP:

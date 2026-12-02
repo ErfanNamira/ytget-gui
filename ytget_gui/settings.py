@@ -111,11 +111,12 @@ def _as_float(value: Any, default: float) -> float:
 
 # Presets live in filename_rules (Qt-free and shared with the worker); kept
 # importable from here for existing callers.
-from ytget_gui.filename_rules import (  # noqa: E402
+from ytget_gui.filename_rules import (
     FILENAME_FORMAT_PRESETS,
     default_rules as _default_filename_rules,
     normalise_global_choice as _normalise_filename_choice,
     normalise_rules as _normalise_filename_rules,
+    template_is_valid as _template_is_valid,
 )
 
 CHAPTERS_MODES = ("none", "embed", "split")
@@ -272,6 +273,13 @@ _VALIDATORS: Dict[str, Callable[[Any], Any]] = {
         lambda v: max(0.0, min(3600.0, _as_float(v, PACING_DEFAULTS["MAX_SLEEP_INTERVAL"])))
     ),
     "FILENAME_FORMAT": _normalise_filename_choice,
+    # A hand-edited global custom template could otherwise carry path
+    # separators/".." straight into the yt-dlp -o template (CWE-22); an
+    # unusable value becomes "", which effective_choice treats as
+    # "not configured" and falls back to the default naming.
+    "CUSTOM_FILENAME_TEMPLATE": (
+        lambda v: str(v).strip() if _template_is_valid(str(v or "")) else ""
+    ),
     "FILENAME_RULES": _normalise_filename_rules,
     "COOKIES_FROM_BROWSER": lambda v: v if v in BROWSERS else "",
     "RETRIES": lambda v: max(1, min(100, int(v))),

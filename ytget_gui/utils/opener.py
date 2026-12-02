@@ -85,14 +85,23 @@ def reveal_path(target: Optional[PathLike]) -> bool:
             # list: list quoting wraps the whole "/select,C:\\a b\\f.mp4"
             # token, which Explorer reads as a folder name and ignores.
             #
-            # _hidden_kwargs() is deliberately NOT used: its SW_HIDE applies
-            # to the first window the process creates, so the Explorer window
-            # itself opened hidden and the command looked like a no-op.
-            #
-            # explorer returns exit code 1 even on success, so the return code
-            # is deliberately not checked.
-            subprocess.Popen(f'explorer /select,"{resolved}"')
-            return True
+            # A double quote inside the path would close our quoting early
+            # and turn everything after it into fresh arguments for explorer
+            # (CWE-78). Windows forbids '"' in filenames, but the path can
+            # arrive from a hand-edited queue file, so it is checked anyway:
+            # anything quoted falls back to opening the parent folder.
+            if '"' in resolved:
+                log.debug("Refusing to select path containing a quote: %s", path)
+            else:
+                # _hidden_kwargs() is deliberately NOT used: its SW_HIDE
+                # applies to the first window the process creates, so the
+                # Explorer window itself opened hidden and the command looked
+                # like a no-op.
+                #
+                # explorer returns exit code 1 even on success, so the return
+                # code is deliberately not checked.
+                subprocess.Popen(f'explorer /select,"{resolved}"')
+                return True
         if sys.platform == "darwin":
             subprocess.Popen(["open", "-R", resolved])
             return True

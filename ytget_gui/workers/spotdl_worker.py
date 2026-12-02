@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional
 from PySide6.QtCore import Signal
 
 from ytget_gui.settings import AppSettings
-from ytget_gui.spotdl_settings import SpotDLSettings
+from ytget_gui.spotdl_settings import SpotDLSettings, _sanitise_output_template
 from ytget_gui.styles import AppStyles
 from ytget_gui.utils.paths import executable_name, is_usable_file
 from ytget_gui.workers import proc, ssl_utils
@@ -146,7 +146,12 @@ class SpotDLWorker(BaseDownloadWorker):
 
         # spotdl resolves a relative --output against the process CWD, which for
         # a double-clicked build is arbitrary. Always hand it an absolute path.
-        template = (s.SPOTDL_OUTPUT or "").strip() or "{artists} - {title} - {year}.{output-ext}"
+        # The template is normalised on load, but re-validated here so a
+        # snapshot built outside AppSettings can never steer the output path
+        # outside the downloads folder (CWE-22).
+        template = _sanitise_output_template(
+            (s.SPOTDL_OUTPUT or "").strip() or "{artists} - {title} - {year}.{output-ext}"
+        )
         cmd += ["--output", str(Path(app.DOWNLOADS_DIR) / template)]
 
         cmd += ["--format", s.SPOTDL_FORMAT]
@@ -185,10 +190,18 @@ class SpotDLWorker(BaseDownloadWorker):
         # concatenated onto its value to bolt on --no-check-certificates; if the
         # flag was absent it appended a second --yt-dlp-args, and spotdl keeps
         # only the last one, so the user's own args were silently discarded.
+        # The value is re-screened here against the same blocklist as the main
+        # extra-args field, so a snapshot that skipped normalise() cannot
+        # smuggle --exec & friends into the wrapped yt-dlp (CWE-78).
         yt_args: List[str] = []
         user_args = (s.SPOTDL_YT_DLP_ARGS or "").strip()
         if user_args:
-            yt_args.append(user_args)
+            try:
+                from ytget_gui.utils.cli_args import parse_ytdlp_args
+
+                yt_args.append(" ".join(parse_ytdlp_args(user_args)))
+            except ValueError:
+                log.warning("Ignoring unsafe spotdl yt-dlp arguments")
         _verify, ssl_args, _env = ssl_utils.resolve_ssl_config(app)
         if ssl_args:
             yt_args.append(" ".join(ssl_args))
@@ -197,7 +210,13 @@ class SpotDLWorker(BaseDownloadWorker):
 
         ffmpeg_args = (s.SPOTDL_FFMPEG_ARGS or "").strip()
         if ffmpeg_args:
-            cmd += ["--ffmpeg-args", ffmpeg_args]
+            try:
+                from ytget_gui.utils.cli_args import split_arguments
+
+                ffmpeg_args = " ".join(split_arguments(ffmpeg_args))
+                cmd += ["--ffmpeg-args", ffmpeg_args]
+            except ValueError:
+                log.warning("Ignoring unsafe spotdl ffmpeg arguments")
 
         proxy = (
             (getattr(app, "PROXY_URL", "") or "").strip()

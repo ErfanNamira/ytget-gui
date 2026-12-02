@@ -75,7 +75,7 @@ from ytget_gui.sites import host_of
 from ytget_gui.watcher import ClipboardWatcher
 from ytget_gui.theme import main_window_qss
 from ytget_gui.utils import opener
-from ytget_gui.utils.text import short
+from ytget_gui.utils.text import redact_url_credentials, short
 from ytget_gui.utils.validators import is_supported_url
 from ytget_gui.widgets.queue_card import QueueCard
 
@@ -921,7 +921,9 @@ class MainWindow(QMainWindow):
         s = self.settings
         parts: List[str] = []
         if s.PROXY_URL:
-            parts.append(f"proxy {s.PROXY_URL}")
+            # Redacted: the console log is copy-pasted into bug reports,
+            # and proxy URLs may carry user:password credentials (CWE-532).
+            parts.append(f"proxy {redact_url_credentials(s.PROXY_URL)}")
         if s.SPONSORBLOCK_CATEGORIES:
             parts.append(f"sponsorblock {len(s.SPONSORBLOCK_CATEGORIES)}")
         if s.CHAPTERS_MODE != "none":
@@ -2533,11 +2535,23 @@ class MainWindow(QMainWindow):
         system = platform.system().lower()
 
         if system.startswith("win"):
+            # Resolve the binaries from System32 instead of relying on the
+            # CreateProcess search order, which probes the current working
+            # directory before PATH: a planted shutdown.exe/rundll32.exe in
+            # the CWD would otherwise run with the user's privileges
+            # (CWE-426). Bare names are only used if System32 is missing.
+            system_root = os.environ.get("SystemRoot", r"C:\Windows")
+            shutdown = shutil.which(
+                "shutdown.exe", path=str(Path(system_root) / "System32")
+            ) or "shutdown"
+            rundll32 = shutil.which(
+                "rundll32.exe", path=str(Path(system_root) / "System32")
+            ) or "rundll32.exe"
             commands = {
-                "Shutdown": ["shutdown", "/s", "/t", "60"],
-                "Restart": ["shutdown", "/r", "/t", "60"],
+                "Shutdown": [shutdown, "/s", "/t", "60"],
+                "Restart": [shutdown, "/r", "/t", "60"],
                 "Sleep": [
-                    "rundll32.exe",
+                    rundll32,
                     "powrprof.dll,SetSuspendState",
                     "0,1,0",
                 ],
@@ -2545,10 +2559,15 @@ class MainWindow(QMainWindow):
             return commands.get(action, [])
 
         if system == "darwin":
+            # shutil.which honours a hardened PATH; the /usr/bin fallback
+            # covers minimal environments without opening the CWD.
+            def _mac(binary: str) -> str:
+                return shutil.which(binary) or f"/usr/bin/{binary}"
+
             commands = {
-                "Shutdown": ["osascript", "-e", 'tell app "System Events" to shut down'],
-                "Restart": ["osascript", "-e", 'tell app "System Events" to restart'],
-                "Sleep": ["pmset", "sleepnow"],
+                "Shutdown": [_mac("osascript"), "-e", 'tell app "System Events" to shut down'],
+                "Restart": [_mac("osascript"), "-e", 'tell app "System Events" to restart'],
+                "Sleep": [_mac("pmset"), "sleepnow"],
             }
             return commands.get(action, [])
 

@@ -111,11 +111,44 @@ def _to_mozilla_jar(cookies: Sequence[Any]) -> cookiejar.MozillaCookieJar:
 def _restrict_permissions(path: Path) -> None:
     """Cookies are session credentials; keep them owner-readable only."""
     if os.name == "nt":
+        _restrict_windows_acl(path)
         return
     try:
         os.chmod(path, 0o600)
     except OSError as exc:
         log.debug("Could not chmod %s: %s", path, exc)
+
+
+def _restrict_windows_acl(path: Path) -> None:
+    """Best-effort user-only ACL for the cookie jar (CWE-732).
+
+    The default inherited ACL on a user-profile directory already limits
+    access to this user, administrators and SYSTEM; this tightens it to the
+    current user only. Failure is non-fatal and logged at debug level --
+    cookies must never be lost over a hardening step.
+    """
+    user = os.environ.get("USERNAME", "").strip()
+    if not user:
+        return
+    domain = os.environ.get("USERDOMAIN", "").strip()
+    account = f"{domain}\\{user}" if domain else user
+    import subprocess
+
+    from ytget_gui.workers.proc import run as _run
+
+    try:
+        result = _run(
+            [
+                "icacls", str(path),
+                "/inheritance:r",
+                "/grant:r", f"{account}:(F)",
+            ],
+            timeout=10,
+        )
+        if result.returncode != 0:
+            log.debug("icacls could not restrict %s (code %s)", path, result.returncode)
+    except (OSError, subprocess.SubprocessError) as exc:
+        log.debug("Could not restrict Windows ACL on %s: %s", path, exc)
 
 
 def _domain_matches(domain: str, wanted: str) -> bool:
